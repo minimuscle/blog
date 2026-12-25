@@ -1,0 +1,10 @@
+[Unit]
+Description=Check The Bug Report for a new main build every minute
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=60s
+AccuracySec=3s
+
+[Install]
+WantedBy=timers.target
