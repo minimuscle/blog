@@ -1,1 +1,0 @@
-import{m as e,s as t}from"./index-BnSaa8kU.js";import{n}from"./Feed-DTWlSFhG.js";var r=t(),i=e(),a=()=>{let e=r.c(1),t;return e[0]===Symbol.for(`react.memo_cache_sentinel`)?(t=i.jsxs(i.Fragment,{children:[i.jsx(`title`,{children:`The Bug Report`}),i.jsx(n,{home:!0})]}),e[0]=t):t=e[0],t};export{a as component};
