@@ -137,6 +137,7 @@ h2 a {
     gap: clamp(18px, 2.6vw, 42px);
   }
   &__row {
+    position: relative;
     max-width: 1200px;
     width: min(1200px, 100% - 2 * var(--gut));
     min-height: 82px;
@@ -149,17 +150,24 @@ h2 a {
   button:hover {
     color: var(--green);
   }
-  &__nav a[aria-current] {
+  &__nav > a[aria-current] {
     box-shadow: 0 3px var(--green);
     padding-block: 7px;
   }
   &__menu {
     display: none;
   }
+  &__topics {
+    position: relative;
+  }
   &__panel {
     position: absolute;
-    right: var(--gut);
-    top: 95%;
+    left: 0;
+    top: calc(100% + 8px);
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
+    width: max-content;
+    max-width: 260px;
     display: grid;
     min-width: 196px;
     padding: 12px 22px;
@@ -442,6 +450,20 @@ footer {
       min-height: 68px;
       gap: 16px;
     }
+    &__panel {
+      position: static;
+      box-shadow: none;
+      border: none;
+      border-radius: 0;
+      min-width: 0;
+      width: 100%;
+      max-height: none;
+      padding: 0 0 0 14px;
+      font-size: 15px;
+      a {
+        color: var(--green);
+      }
+    }
     &__menu {
       display: flex;
     }
@@ -450,8 +472,11 @@ footer {
       &--show {
         display: grid;
         position: absolute;
-        right: var(--gut);
-        top: 98%;
+        right: 0;
+        top: 100%;
+        width: min(280px, 100%);
+        max-height: calc(100dvh - 80px);
+        overflow: auto;
         background: var(--bg);
         padding: 18px 32px;
         border: 1px solid var(--line);

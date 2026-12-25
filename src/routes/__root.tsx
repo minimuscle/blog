@@ -1,6 +1,6 @@
 import { createRootRoute, Link, Outlet, useRouter } from '@tanstack/react-router';
-import { useState, useEffect } from 'react';
-import { Menu, Sun, Moon, Monitor, Search, X, ChevronDown } from 'lucide-react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
+import { Menu, Sun, Moon, Search, X, ChevronDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { topicsQuery } from '../api';
 export const Route = createRootRoute({
@@ -19,15 +19,34 @@ function Beetle() {
     </svg>
   );
 }
+const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+function subscribe(change: () => void) {
+  scheme.addEventListener('change', change);
+  return () => scheme.removeEventListener('change', change);
+}
 function Layout() {
   const [panel, set] = useState('');
-  const [mode, setMode] = useState(document.documentElement.dataset.mode ?? 'system');
+  const [mode, setMode] = useState(document.documentElement.dataset.mode);
+  const prefersDark = useSyncExternalStore(subscribe, () => scheme.matches);
+  const dark = mode ? mode === 'dark' : prefersDark;
+  function switchMode() {
+    const next = dark ? 'light' : 'dark';
+    document.documentElement.dataset.mode = next;
+    setMode(next);
+    set('');
+    try {
+      localStorage.setItem('br-mode', next);
+    } catch {
+      /* session only */
+    }
+  }
   const router = useRouter();
   const topics = useQuery({ ...topicsQuery, enabled: panel === 'topics' });
   useEffect(() => router.subscribe('onResolved', () => set('')), [router]);
   useEffect(() => {
     function dismiss(e: Event) {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : e.target instanceof Element && !e.target.closest('.mast')) set('');
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !e.composedPath().some((el) => el instanceof Element && el.classList.contains('mast')))
+        set('');
     }
     document.addEventListener('keydown', dismiss);
     document.addEventListener('click', dismiss);
@@ -36,9 +55,7 @@ function Layout() {
       document.removeEventListener('click', dismiss);
     };
   }, []);
-  function toggle(name: string) {
-    set(panel === name ? '' : name);
-  }
+
   return (
     <>
       <header className="mast">
@@ -47,58 +64,41 @@ function Layout() {
             <Beetle />
             The Bug Report
           </Link>
-          <nav className={'mast__nav ' + (panel === 'menu' ? 'mast__nav--show' : '')}>
+          <nav className={'mast__nav ' + (panel ? 'mast__nav--show' : '')}>
             <Link to="/" activeOptions={{ exact: true }}>
               Home
             </Link>
-            <button onClick={() => toggle('topics')} aria-expanded={panel === 'topics'}>
-              Topics <ChevronDown size={15} />
-            </button>
+            <div className="mast__topics">
+              <button
+                onClick={() => set(panel === 'topics' ? (window.matchMedia('(max-width: 800px)').matches ? 'menu' : '') : 'topics')}
+                aria-expanded={panel === 'topics'}
+              >
+                Topics <ChevronDown size={15} />
+              </button>
+              {panel === 'topics' && (
+                <div className="mast__panel">
+                  {topics.data?.map((t) => (
+                    <Link key={t.id} to="/archive" search={{ category: t.id, q: '' }}>
+                      {t.name}
+                    </Link>
+                  ))}
+                  <Link to="/archive">All posts</Link>
+                </div>
+              )}
+            </div>
             <Link to="/archive">Archive</Link>
             <Link to="/about">About</Link>
           </nav>
           <Link aria-label="Search" to="/archive" search={{ q: '', category: 0 }}>
             <Search />
           </Link>
-          <button aria-label="Appearance" aria-expanded={panel === 'mode'} onClick={() => toggle('mode')}>
-            {mode === 'dark' ? <Sun /> : mode === 'light' ? <Moon /> : <Monitor />}
+          <button aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={switchMode}>
+            {dark ? <Sun /> : <Moon />}
           </button>
-          <button className="mast__menu" aria-label="Menu" onClick={() => toggle('menu')}>
-            {panel === 'menu' ? <X /> : <Menu />}
+          <button className="mast__menu" aria-label="Menu" aria-expanded={!!panel} onClick={() => set(panel ? '' : 'menu')}>
+            {panel ? <X /> : <Menu />}
           </button>
         </div>
-        {panel === 'topics' && (
-          <div className="mast__panel">
-            {topics.data?.map((t) => (
-              <Link key={t.id} to="/archive" search={{ category: t.id, q: '' }}>
-                {t.name}
-              </Link>
-            ))}
-            <Link to="/archive">All posts</Link>
-          </div>
-        )}
-        {panel === 'mode' && (
-          <div className="mast__panel">
-            {['system', 'light', 'dark'].map((m) => (
-              <button
-                key={m}
-                aria-pressed={m === mode}
-                onClick={() => {
-                  document.documentElement.dataset.mode = m;
-                  setMode(m);
-                  set('');
-                  try {
-                    localStorage.setItem('br-mode', m);
-                  } catch {
-                    /* session only */
-                  }
-                }}
-              >
-                {m === 'system' ? 'Use browser' : m}
-              </button>
-            ))}
-          </div>
-        )}
       </header>
       <main>
         <Outlet />
