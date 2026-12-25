@@ -8,97 +8,106 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as PostsIndexRouteImport } from './routes/posts/index'
-import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
-import { Route as PostsPostIdRouteImport } from './routes/posts/$postId'
+import { Route as rootRouteImport } from './routes/__root';
+import { Route as IndexRouteImport } from './routes/index';
+import { Route as AboutRouteImport } from './routes/about';
+import { Route as ArchiveRouteImport } from './routes/archive';
+import { Route as PostsSlugRouteImport } from './routes/posts.$slug';
 
-const PostsIndexRoute = PostsIndexRouteImport.update({
-  id: '/posts/',
-  path: '/posts/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/_dashboard/',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
-} as any)
-const PostsPostIdRoute = PostsPostIdRouteImport.update({
-  id: '/posts/$postId',
-  path: '/posts/$postId',
+} as any);
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
+const ArchiveRoute = ArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PostsSlugRoute = PostsSlugRouteImport.update({
+  id: '/posts/$slug',
+  path: '/posts/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/posts/$postId': typeof PostsPostIdRoute
-  '/': typeof DashboardIndexRoute
-  '/posts': typeof PostsIndexRoute
+  '/': typeof IndexRoute;
+  '/about': typeof AboutRoute;
+  '/archive': typeof ArchiveRoute;
+  '/posts/$slug': typeof PostsSlugRoute;
 }
 export interface FileRoutesByTo {
-  '/posts/$postId': typeof PostsPostIdRoute
-  '/': typeof DashboardIndexRoute
-  '/posts': typeof PostsIndexRoute
+  '/': typeof IndexRoute;
+  '/about': typeof AboutRoute;
+  '/archive': typeof ArchiveRoute;
+  '/posts/$slug': typeof PostsSlugRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/posts/$postId': typeof PostsPostIdRoute
-  '/_dashboard/': typeof DashboardIndexRoute
-  '/posts/': typeof PostsIndexRoute
+  __root__: typeof rootRouteImport;
+  '/': typeof IndexRoute;
+  '/about': typeof AboutRoute;
+  '/archive': typeof ArchiveRoute;
+  '/posts/$slug': typeof PostsSlugRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/posts/$postId' | '/' | '/posts'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/posts/$postId' | '/' | '/posts'
-  id: '__root__' | '/posts/$postId' | '/_dashboard/' | '/posts/'
-  fileRoutesById: FileRoutesById
+  fileRoutesByFullPath: FileRoutesByFullPath;
+  fullPaths: '/' | '/about' | '/archive' | '/posts/$slug';
+  fileRoutesByTo: FileRoutesByTo;
+  to: '/' | '/about' | '/archive' | '/posts/$slug';
+  id: '__root__' | '/' | '/about' | '/archive' | '/posts/$slug';
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  PostsPostIdRoute: typeof PostsPostIdRoute
-  DashboardIndexRoute: typeof DashboardIndexRoute
-  PostsIndexRoute: typeof PostsIndexRoute
+  IndexRoute: typeof IndexRoute;
+  AboutRoute: typeof AboutRoute;
+  ArchiveRoute: typeof ArchiveRoute;
+  PostsSlugRoute: typeof PostsSlugRoute;
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/posts/': {
-      id: '/posts/'
-      path: '/posts'
-      fullPath: '/posts'
-      preLoaderRoute: typeof PostsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_dashboard/': {
-      id: '/_dashboard/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/posts/$postId': {
-      id: '/posts/$postId'
-      path: '/posts/$postId'
-      fullPath: '/posts/$postId'
-      preLoaderRoute: typeof PostsPostIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    '/': {
+      id: '/';
+      path: '/';
+      fullPath: '/';
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/about': {
+      id: '/about';
+      path: '/about';
+      fullPath: '/about';
+      preLoaderRoute: typeof AboutRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/archive': {
+      id: '/archive';
+      path: '/archive';
+      fullPath: '/archive';
+      preLoaderRoute: typeof ArchiveRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/posts/$slug': {
+      id: '/posts/$slug';
+      path: '/posts/$slug';
+      fullPath: '/posts/$slug';
+      preLoaderRoute: typeof PostsSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  PostsPostIdRoute: PostsPostIdRoute,
-  DashboardIndexRoute: DashboardIndexRoute,
-  PostsIndexRoute: PostsIndexRoute,
-}
+  IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  ArchiveRoute: ArchiveRoute,
+  PostsSlugRoute: PostsSlugRoute,
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
+  ._addFileTypes<FileRouteTypes>();
